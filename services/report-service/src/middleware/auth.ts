@@ -9,6 +9,7 @@ export interface AuthenticatedRequest extends Request {
     email: string;
     role: string;
     workspaceId?: string;
+    isEmailVerified: boolean;
   };
 }
 
@@ -25,11 +26,17 @@ export async function authMiddleware(req: Request, _res: unknown, next: NextFunc
     // In production, this would verify with auth-service or use shared public key
     // For now, decode without verification for development
     const payload = JSON.parse(Buffer.from(token.split('.')[1], 'base64').toString());
+    
+    if (!payload.isEmailVerified) {
+      throw new AuthenticationError('Email not verified');
+    }
+    
     (req as AuthenticatedRequest).user = {
       sub: payload.sub,
       email: payload.email,
       role: payload.role,
       workspaceId: payload.workspaceId,
+      isEmailVerified: payload.isEmailVerified,
     };
     next();
   } catch (err) {

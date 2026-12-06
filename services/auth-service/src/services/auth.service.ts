@@ -25,8 +25,8 @@ interface AuthResult {
   refreshToken: string;
 }
 
-function buildTokenPayload(user: { id: string; email: string }): TokenPayload {
-  return { sub: user.id, email: user.email, role: 'USER' };
+function buildTokenPayload(user: { id: string; email: string; isEmailVerified: boolean }): TokenPayload {
+  return { sub: user.id, email: user.email, role: 'USER', isEmailVerified: user.isEmailVerified };
 }
 
 function parseExpiryMs(expiry: string | undefined): number {
@@ -56,10 +56,10 @@ export async function registerUser(input: RegisterInput): Promise<AuthResult> {
         passwordHash,
         name: input.name,
       },
-      select: { id: true, email: true, name: true },
+      select: { id: true, email: true, name: true, isEmailVerified: true },
     });
 
-    const payload = buildTokenPayload({ id: user.id, email: user.email });
+    const payload = buildTokenPayload({ id: user.id, email: user.email, isEmailVerified: user.isEmailVerified });
   const accessToken = await signAccessToken(payload);
   const refreshToken = await signRefreshToken(payload);
 
@@ -81,7 +81,7 @@ export async function loginUser(input: LoginInput): Promise<AuthResult> {
   const valid = await verifyPassword(input.password, user.passwordHash);
   if (!valid) throw new AuthenticationError('Invalid credentials');
 
-  const payload = buildTokenPayload({ id: user.id, email: user.email });
+  const payload = buildTokenPayload({ id: user.id, email: user.email, isEmailVerified: user.isEmailVerified });
   const accessToken = await signAccessToken(payload);
   const refreshToken = await signRefreshToken(payload);
 
@@ -102,7 +102,7 @@ export async function refreshTokens(refreshToken: string): Promise<{ accessToken
   const revoked = await revokeRefreshToken(payload.sub, refreshToken);
   if (!revoked) throw new AuthenticationError('Invalid or expired refresh token');
 
-  const newPayload = { sub: payload.sub, email: payload.email, role: payload.role };
+  const newPayload = { sub: payload.sub, email: payload.email, role: payload.role, isEmailVerified: payload.isEmailVerified };
   const newAccessToken = await signAccessToken(newPayload);
   const newRefreshToken = await signRefreshToken(newPayload);
 
@@ -302,6 +302,10 @@ export async function verifyAccessToken(token: string): Promise<TokenPayload> {
     
     if (!user) {
       throw new AuthenticationError('User not found');
+    }
+    
+    if (!user.isEmailVerified) {
+      throw new AuthenticationError('Email not verified');
     }
     
     return payload;

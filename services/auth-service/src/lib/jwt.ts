@@ -27,6 +27,7 @@ export interface TokenPayload extends JWTPayload {
   email: string;
   role: string;
   workspaceId?: string;
+  isEmailVerified: boolean;
 }
 
 export async function signAccessToken(payload: TokenPayload): Promise<string> {

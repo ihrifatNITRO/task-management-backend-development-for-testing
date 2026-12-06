@@ -9,6 +9,7 @@ export interface TokenPayload extends JWTPayload {
   email: string;
   role: string;
   workspaceId?: string;
+  isEmailVerified: boolean;
 }
 
 let cachedPublicKey: CryptoKey | null = null;

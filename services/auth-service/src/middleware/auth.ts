@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import { verifyToken, TokenPayload } from '../lib/jwt';
+import { verifyAccessToken, TokenPayload } from '../services/auth.service';
 import { AuthenticationError, AuthorizationError } from '../lib/errors';
 import { logger } from '../lib/logger';
 import { getRequestId } from './request-id';
@@ -22,7 +22,7 @@ export async function authMiddleware(req: Request, _res: Response, next: NextFun
   }
 
   try {
-    const payload = await verifyToken(token);
+    const payload = await verifyAccessToken(token);
     (req as AuthenticatedRequest).user = payload;
     next();
   } catch (err) {
