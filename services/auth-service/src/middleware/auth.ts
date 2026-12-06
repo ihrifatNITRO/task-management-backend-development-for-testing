@@ -27,6 +27,10 @@ export async function authMiddleware(req: Request, _res: Response, next: NextFun
     next();
   } catch (err) {
     logger.warn({ requestId, err }, 'Invalid access token');
+    if (err instanceof AuthenticationError) {
+      next(err);
+      return;
+    }
     next(new AuthenticationError('Invalid or expired access token'));
   }
 }

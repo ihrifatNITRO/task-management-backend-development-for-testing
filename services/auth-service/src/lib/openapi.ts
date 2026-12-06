@@ -56,6 +56,10 @@ const resetPasswordBody = z.object({
   password: z.string().min(8).max(128).openapi({ example: 'newpassword123', description: 'New password' }),
 });
 
+const resendVerificationBody = z.object({
+  email: z.string().email().openapi({ example: 'user@example.com', description: 'User email' }),
+});
+
 const authResponse = z.object({
   accessToken: z.string().openapi({ example: 'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...', description: 'JWT access token (15 min)' }),
   user: z.object({
@@ -196,6 +200,19 @@ registry.registerPath({
   responses: {
     200: { description: 'Email verified', content: { 'application/json': { schema: messageResponse } } },
     400: { description: 'Invalid or expired token', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } },
+    422: { description: 'Validation error', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } },
+  },
+});
+
+registry.registerPath({
+  method: 'post',
+  path: '/api/v1/auth/resend-verification',
+  summary: 'Resend verification email',
+  description: 'Resends email verification link to user. Use if original email was lost or expired.\n\n**Testing flow:**\n1. Register a user via `POST /api/v1/auth/register` (or use existing unverified user)\n2. Call this endpoint with the user email\n3. Check Mailpit UI at `http://localhost:8025` for the new verification email\n4. Extract the `token` from the verification link\n5. Call `GET /api/v1/auth/verify-email?token=<extracted_token>` to verify\n\nRate limited: 1 request per minute, 3 per hour per email.',
+  tags: ['Auth'],
+  request: { body: { content: { 'application/json': { schema: resendVerificationBody } } } },
+  responses: {
+    200: { description: 'Verification email resent', content: { 'application/json': { schema: messageResponse } } },
     422: { description: 'Validation error', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } },
   },
 });

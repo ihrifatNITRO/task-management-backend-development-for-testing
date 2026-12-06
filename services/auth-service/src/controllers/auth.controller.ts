@@ -8,6 +8,7 @@ import {
   getUserProfile,
   sendVerificationEmail,
   verifyEmail,
+  resendVerificationEmail,
   requestPasswordReset,
   resetPassword,
   verifyAccessToken,
@@ -15,7 +16,7 @@ import {
 import { logger } from '../lib/logger';
 import { getRequestId } from '../middleware/request-id';
 import { AuthenticatedRequest } from '../middleware/auth';
-import { VerifyEmailInput, ForgotPasswordInput, ResetPasswordInput } from '../validators/auth.validators';
+import { VerifyEmailInput, ForgotPasswordInput, ResetPasswordInput, ResendVerificationInput } from '../validators/auth.validators';
 
 function setAuthCookies(res: Response, accessToken: string, refreshToken: string): void {
   const isProd = config.NODE_ENV === 'production';
@@ -118,6 +119,17 @@ export async function verifyEmailController(req: Request, res: Response, next: N
     await verifyEmail(req.query as VerifyEmailInput);
     logger.info({ requestId }, 'Email verified');
     res.json({ message: 'Email verified successfully' });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function resendVerificationController(req: Request, res: Response, next: NextFunction): Promise<void> {
+  const requestId = getRequestId(req);
+  try {
+    await resendVerificationEmail(req.body as ResendVerificationInput);
+    logger.info({ requestId }, 'Verification email resent');
+    res.json({ message: 'If the email exists and is not verified, a verification link has been sent' });
   } catch (err) {
     next(err);
   }

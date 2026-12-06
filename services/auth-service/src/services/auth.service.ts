@@ -237,6 +237,29 @@ export async function verifyEmail(input: VerifyEmailInput): Promise<void> {
   throw new AuthenticationError('Invalid or expired verification token');
 }
 
+export async function resendVerificationEmail(input: { email: string }): Promise<void> {
+  const user = await prisma.user.findUnique({ where: { email: input.email } });
+  
+  if (!user) {
+    logger.warn({ email: input.email }, 'Resend verification requested for non-existent user');
+    return;
+  }
+  
+  if (user.isEmailVerified) {
+    logger.info({ userId: user.id }, 'Resend verification skipped: email already verified');
+    return;
+  }
+  
+  // Revoke any existing unused verification tokens for this user
+  await prisma.emailToken.updateMany({
+    where: { userId: user.id, type: 'verification', usedAt: null },
+    data: { usedAt: new Date() },
+  });
+  
+  await sendVerificationEmail(user.id, user.email);
+  logger.info({ userId: user.id }, 'Verification email resent');
+}
+
 export async function requestPasswordReset(input: ForgotPasswordInput): Promise<void> {
   const user = await prisma.user.findUnique({ where: { email: input.email } });
   

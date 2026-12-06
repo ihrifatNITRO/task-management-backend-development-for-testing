@@ -40,6 +40,12 @@ export const resetPasswordSchema = z.object({
   }).strict(),
 });
 
+export const resendVerificationSchema = z.object({
+  body: z.object({
+    email: z.string().email('Invalid email format'),
+  }).strict(),
+});
+
 export const verifyTokenSchema = z.object({
   headers: z.object({
     authorization: z.string().optional(),
@@ -55,3 +61,4 @@ export type RefreshInput = z.infer<typeof refreshSchema>['cookies'];
 export type VerifyEmailInput = z.infer<typeof verifyEmailSchema>['query'];
 export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>['body'];
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>['body'];
+export type ResendVerificationInput = z.infer<typeof resendVerificationSchema>['body'];

@@ -1,5 +1,5 @@
 import { Router, Request, Response, NextFunction } from 'express';
-import { registerSchema, loginSchema, refreshSchema, verifyEmailSchema, forgotPasswordSchema, resetPasswordSchema, verifyTokenSchema } from '../validators/auth.validators';
+import { registerSchema, loginSchema, refreshSchema, verifyEmailSchema, forgotPasswordSchema, resetPasswordSchema, verifyTokenSchema, resendVerificationSchema } from '../validators/auth.validators';
 import {
   registerController,
   loginController,
@@ -7,6 +7,7 @@ import {
   logoutController,
   meController,
   verifyEmailController,
+  resendVerificationController,
   forgotPasswordController,
   resetPasswordController,
   verifyTokenController,
@@ -38,6 +39,10 @@ authRouter.get('/me', authMiddleware, async (req: Request, res: Response, next: 
 
 authRouter.get('/verify-email', validate(verifyEmailSchema), async (req: Request, res: Response, next: NextFunction) => {
   await verifyEmailController(req, res, next);
+});
+
+authRouter.post('/resend-verification', validate(resendVerificationSchema), async (req: Request, res: Response, next: NextFunction) => {
+  await resendVerificationController(req, res, next);
 });
 
 authRouter.post('/forgot-password', validate(forgotPasswordSchema), async (req: Request, res: Response, next: NextFunction) => {
