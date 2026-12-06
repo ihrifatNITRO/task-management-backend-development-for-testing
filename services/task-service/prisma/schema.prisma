@@ -1,0 +1,104 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Task {
+  id           String      @id @default(cuid())
+  key          String      @unique
+  title        String
+  description  String?
+  status       String      @default("backlog")
+  priority     String      @default("medium")
+  position     Int         @default(0)
+  projectId    String
+  boardId      String?
+  columnId     String?
+  assigneeId   String?
+  reporterId   String
+  parentId     String?
+  parent       Task?       @relation("Subtasks", fields: [parentId], references: [id], onDelete: SetNull)
+  subtasks     Task[]      @relation("Subtasks")
+  childTasks   Subtask[]   @relation("TaskSubtasks")
+  dueDate      DateTime?
+  startDate    DateTime?
+  completedAt  DateTime?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  labels       TaskLabel[]
+  relations    TaskRelation[] @relation("TaskRelations")
+  relatedTo    TaskRelation[] @relation("RelatedTasks")
+  watchers     TaskWatcher[]
+
+  @@index([projectId])
+  @@index([boardId])
+  @@index([columnId])
+  @@index([assigneeId])
+  @@index([reporterId])
+  @@index([parentId])
+}
+
+model Subtask {
+  id        String   @id @default(cuid())
+  title     String
+  isDone    Boolean  @default(false)
+  taskId    String
+  task      Task     @relation("TaskSubtasks", fields: [taskId], references: [id], onDelete: Cascade)
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([taskId])
+}
+
+model Label {
+  id        String      @id @default(cuid())
+  name      String
+  color     String      @default("#6366f1")
+  projectId String
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  tasks     TaskLabel[]
+
+  @@unique([projectId, name])
+  @@index([projectId])
+}
+
+model TaskLabel {
+  id        String   @id @default(cuid())
+  taskId    String
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  labelId   String
+  label     Label    @relation(fields: [labelId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId, labelId])
+}
+
+model TaskRelation {
+  id          String   @id @default(cuid())
+  type        String
+  sourceId    String
+  source      Task     @relation("TaskRelations", fields: [sourceId], references: [id], onDelete: Cascade)
+  targetId    String
+  target      Task     @relation("RelatedTasks", fields: [targetId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@unique([sourceId, targetId, type])
+}
+
+model TaskWatcher {
+  id        String   @id @default(cuid())
+  taskId    String
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  userId    String
+  createdAt DateTime @default(now())
+
+  @@unique([taskId, userId])
+  @@index([userId])
+}

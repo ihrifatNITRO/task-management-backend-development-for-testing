@@ -1,0 +1,30 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model UserProfile {
+  id           String   @id @default(cuid())
+  userId       String   @unique
+  displayName  String?
+  bio          String?
+  timezone     String   @default("UTC")
+  locale       String   @default("en")
+  avatarUrl    String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model UserPreference {
+  id              String @id @default(cuid())
+  userId          String @unique
+  emailNotifications Boolean @default(true)
+  pushNotifications  Boolean @default(true)
+  theme             String   @default("system")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
