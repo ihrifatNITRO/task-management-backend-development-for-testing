@@ -7,7 +7,7 @@ export const searchSchema = z.object({
     projectId: z.string().cuid('Invalid project ID').optional(),
     page: z.string().regex(/^\d+$/, 'Page must be a number').optional().transform((val) => (val ? parseInt(val, 10) : 1)),
     limit: z.string().regex(/^\d+$/, 'Limit must be a number').optional().transform((val) => (val ? parseInt(val, 10) : 10)),
-  }),
+  }).strict(),
 });
 
 export const indexEntitySchema = z.object({
@@ -18,24 +18,24 @@ export const indexEntitySchema = z.object({
     content: z.string().min(1, 'Content is required').max(10000, 'Content too long'),
     projectId: z.string().cuid('Invalid project ID'),
     metadata: z.record(z.unknown()).optional(),
-  }),
+  }).strict(),
 });
 
 export const updateIndexSchema = z.object({
   params: z.object({
     indexId: z.string().cuid('Invalid index ID'),
-  }),
+  }).strict(),
   body: z.object({
     title: z.string().min(1).max(500).optional(),
     content: z.string().min(1).max(10000).optional(),
     metadata: z.record(z.unknown()).optional(),
-  }),
+  }).strict(),
 });
 
 export const deleteIndexSchema = z.object({
   params: z.object({
     indexId: z.string().cuid('Invalid index ID'),
-  }),
+  }).strict(),
 });
 
 export const createSavedSearchSchema = z.object({
@@ -45,31 +45,31 @@ export const createSavedSearchSchema = z.object({
     filters: z.record(z.unknown()).optional(),
     projectId: z.string().cuid('Invalid project ID').optional(),
     isShared: z.boolean().optional(),
-  }),
+  }).strict(),
 });
 
 export const getSavedSearchSchema = z.object({
   params: z.object({
     savedSearchId: z.string().cuid('Invalid saved search ID'),
-  }),
+  }).strict(),
 });
 
 export const updateSavedSearchSchema = z.object({
   params: z.object({
     savedSearchId: z.string().cuid('Invalid saved search ID'),
-  }),
+  }).strict(),
   body: z.object({
     name: z.string().min(1).max(100).optional(),
     query: z.string().min(1).max(500).optional(),
     filters: z.record(z.unknown()).optional(),
     isShared: z.boolean().optional(),
-  }),
+  }).strict(),
 });
 
 export const deleteSavedSearchSchema = z.object({
   params: z.object({
     savedSearchId: z.string().cuid('Invalid saved search ID'),
-  }),
+  }).strict(),
 });
 
 export const listSavedSearchesSchema = z.object({
@@ -78,7 +78,7 @@ export const listSavedSearchesSchema = z.object({
     projectId: z.string().cuid('Invalid project ID').optional(),
     page: z.string().regex(/^\d+$/, 'Page must be a number').optional().transform((val) => (val ? parseInt(val, 10) : 1)),
     limit: z.string().regex(/^\d+$/, 'Limit must be a number').optional().transform((val) => (val ? parseInt(val, 10) : 10)),
-  }),
+  }).strict(),
 });
 
 export type SearchInput = z.infer<typeof searchSchema>['query'];

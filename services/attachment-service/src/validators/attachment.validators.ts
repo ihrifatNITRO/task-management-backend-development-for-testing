@@ -9,19 +9,19 @@ export const createAttachmentSchema = z.object({
     path: z.string().min(1, 'Path is required').max(500, 'Path too long'),
     taskId: z.string().cuid('Invalid task ID'),
     uploadedBy: z.string().cuid('Invalid user ID'),
-  }),
+  }).strict(),
 });
 
 export const getAttachmentSchema = z.object({
   params: z.object({
     attachmentId: z.string().cuid('Invalid attachment ID'),
-  }),
+  }).strict(),
 });
 
 export const deleteAttachmentSchema = z.object({
   params: z.object({
     attachmentId: z.string().cuid('Invalid attachment ID'),
-  }),
+  }).strict(),
 });
 
 export const listAttachmentsSchema = z.object({
@@ -30,7 +30,7 @@ export const listAttachmentsSchema = z.object({
     uploadedBy: z.string().cuid('Invalid user ID').optional(),
     page: z.string().regex(/^\d+$/, 'Page must be a number').optional().transform((val) => (val ? parseInt(val, 10) : 1)),
     limit: z.string().regex(/^\d+$/, 'Limit must be a number').optional().transform((val) => (val ? parseInt(val, 10) : 20)),
-  }),
+  }).strict(),
 });
 
 export type CreateAttachmentInput = z.infer<typeof createAttachmentSchema>['body'];

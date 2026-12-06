@@ -122,7 +122,7 @@ registry.registerPath({
   method: 'post',
   path: '/api/v1/auth/register',
   summary: 'Register a new user',
-  description: 'Creates a new user account. Returns access token and sets refresh token cookie. Sends verification email via Mailpit.',
+  description: 'Creates a new user account. Returns access token and sets refresh token cookie. Sends verification email via Mailpit.\n\n**Testing flow:**\n1. Call this endpoint with email, password, name\n2. Check Mailpit UI at `http://localhost:8025` for the verification email\n3. Extract the `token` from the verification link\n4. Call `GET /api/v1/auth/verify-email?token=<token>` to verify email\n5. After verification, `user.isEmailVerified` becomes `true`',
   tags: ['Auth'],
   request: { body: { content: { 'application/json': { schema: registerBody } } } },
   responses: {
@@ -190,7 +190,7 @@ registry.registerPath({
   method: 'get',
   path: '/api/v1/auth/verify-email',
   summary: 'Verify email address',
-  description: 'Verifies user email using token from verification email link.',
+  description: 'Verifies user email using token from verification email link.\n\n**Testing flow:**\n1. Register a user via `POST /api/v1/auth/register`\n2. Check Mailpit UI at `http://localhost:8025` for the verification email\n3. Extract the `token` query parameter from the verification link (e.g., `http://localhost:3000/auth/verify-email?token=abc123` → token is `abc123`)\n4. Call this endpoint with `?token=<extracted_token>`\n5. Returns 200 with `{ "message": "Email verified successfully" }`\n\nNote: The email link uses port 3000 (frontend), but the API endpoint is on port 3001.',
   tags: ['Auth'],
   request: { query: verifyEmailQuery },
   responses: {
@@ -204,7 +204,7 @@ registry.registerPath({
   method: 'post',
   path: '/api/v1/auth/forgot-password',
   summary: 'Request password reset',
-  description: 'Sends password reset email with token link to user email.',
+  description: 'Sends password reset email with token link to user email.\n\n**Testing flow:**\n1. Call this endpoint with user email\n2. Check Mailpit UI at `http://localhost:8025` for the reset email\n3. Extract the `token` from the reset link\n4. Call `POST /api/v1/auth/reset-password` with `token` and new `password`',
   tags: ['Auth'],
   request: { body: { content: { 'application/json': { schema: forgotPasswordBody } } } },
   responses: {
@@ -217,7 +217,7 @@ registry.registerPath({
   method: 'post',
   path: '/api/v1/auth/reset-password',
   summary: 'Reset password',
-  description: 'Sets new password using token from reset email.',
+  description: 'Sets new password using token from reset email.\n\n**Testing flow:**\n1. Call `POST /api/v1/auth/forgot-password` with email\n2. Check Mailpit UI at `http://localhost:8025` for the reset email\n3. Extract the `token` from the reset link\n4. Call this endpoint with `token` and new `password`\n5. Returns 200 with `{ "message": "Password has been reset" }`',
   tags: ['Auth'],
   request: { body: { content: { 'application/json': { schema: resetPasswordBody } } } },
   responses: {

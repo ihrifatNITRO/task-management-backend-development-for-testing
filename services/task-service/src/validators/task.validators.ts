@@ -16,13 +16,13 @@ export const createTaskSchema = z.object({
     parentId: z.string().cuid('Invalid task ID').optional(),
     dueDate: z.string().datetime('Invalid due date').optional(),
     startDate: z.string().datetime('Invalid start date').optional(),
-  }),
+  }).strict(),
 });
 
 export const updateTaskSchema = z.object({
   params: z.object({
     taskId: z.string().cuid('Invalid task ID'),
-  }),
+  }).strict(),
   body: z.object({
     key: z.string().min(1).max(20).regex(/^[A-Z0-9]+$/).optional(),
     title: z.string().min(1).max(200).optional(),
@@ -36,19 +36,19 @@ export const updateTaskSchema = z.object({
     dueDate: z.string().datetime('Invalid due date').optional().nullable(),
     startDate: z.string().datetime('Invalid start date').optional().nullable(),
     completedAt: z.string().datetime('Invalid completed date').optional().nullable(),
-  }),
+  }).strict(),
 });
 
 export const getTaskSchema = z.object({
   params: z.object({
     taskId: z.string().cuid('Invalid task ID'),
-  }),
+  }).strict(),
 });
 
 export const deleteTaskSchema = z.object({
   params: z.object({
     taskId: z.string().cuid('Invalid task ID'),
-  }),
+  }).strict(),
 });
 
 export const listTasksSchema = z.object({
@@ -60,36 +60,36 @@ export const listTasksSchema = z.object({
     status: z.string().optional(),
     page: z.string().regex(/^\d+$/, 'Page must be a number').optional().transform((val) => (val ? parseInt(val, 10) : 1)),
     limit: z.string().regex(/^\d+$/, 'Limit must be a number').optional().transform((val) => (val ? parseInt(val, 10) : 10)),
-  }),
+  }).strict(),
 });
 
 export const createSubtaskSchema = z.object({
   params: z.object({
     taskId: z.string().cuid('Invalid task ID'),
-  }),
+  }).strict(),
   body: z.object({
     title: z.string().min(1, 'Subtask title is required').max(200, 'Subtask title too long'),
     position: z.string().regex(/^\d+$/, 'Position must be a number').optional().transform((val) => (val ? parseInt(val, 10) : undefined)),
-  }),
+  }).strict(),
 });
 
 export const updateSubtaskSchema = z.object({
   params: z.object({
     taskId: z.string().cuid('Invalid task ID'),
     subtaskId: z.string().cuid('Invalid subtask ID'),
-  }),
+  }).strict(),
   body: z.object({
     title: z.string().min(1).max(200).optional(),
     isDone: z.boolean().optional(),
     position: z.string().regex(/^\d+$/).optional().transform((val) => (val ? parseInt(val, 10) : undefined)),
-  }),
+  }).strict(),
 });
 
 export const deleteSubtaskSchema = z.object({
   params: z.object({
     taskId: z.string().cuid('Invalid task ID'),
     subtaskId: z.string().cuid('Invalid subtask ID'),
-  }),
+  }).strict(),
 });
 
 export const createLabelSchema = z.object({
@@ -97,46 +97,46 @@ export const createLabelSchema = z.object({
     name: z.string().min(1, 'Label name is required').max(50, 'Label name too long'),
     color: z.string().min(1).max(20, 'Color too long').optional(),
     projectId: z.string().cuid('Invalid project ID'),
-  }),
+  }).strict(),
 });
 
 export const addTaskLabelSchema = z.object({
   params: z.object({
     taskId: z.string().cuid('Invalid task ID'),
-  }),
+  }).strict(),
   body: z.object({
     labelId: z.string().cuid('Invalid label ID'),
-  }),
+  }).strict(),
 });
 
 export const removeTaskLabelSchema = z.object({
   params: z.object({
     taskId: z.string().cuid('Invalid task ID'),
     labelId: z.string().cuid('Invalid label ID'),
-  }),
+  }).strict(),
 });
 
 export const createTaskRelationSchema = z.object({
   body: z.object({
     type: z.string().min(1, 'Relation type is required').max(50, 'Relation type too long'),
     targetId: z.string().cuid('Invalid target task ID'),
-  }),
+  }).strict(),
 });
 
 export const addTaskWatcherSchema = z.object({
   params: z.object({
     taskId: z.string().cuid('Invalid task ID'),
-  }),
+  }).strict(),
   body: z.object({
     userId: z.string().cuid('Invalid user ID'),
-  }),
+  }).strict(),
 });
 
 export const removeTaskWatcherSchema = z.object({
   params: z.object({
     taskId: z.string().cuid('Invalid task ID'),
     userId: z.string().cuid('Invalid user ID'),
-  }),
+  }).strict(),
 });
 
 export type CreateTaskInput = z.infer<typeof createTaskSchema>['body'];

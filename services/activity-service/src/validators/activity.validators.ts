@@ -7,13 +7,13 @@ export const createActivitySchema = z.object({
     entityId: z.string().cuid('Invalid entity ID'),
     userId: z.string().cuid('Invalid user ID'),
     metadata: z.record(z.unknown()).optional(),
-  }),
+  }).strict(),
 });
 
 export const getActivitySchema = z.object({
   params: z.object({
     activityId: z.string().cuid('Invalid activity ID'),
-  }),
+  }).strict(),
 });
 
 export const listActivitiesSchema = z.object({
@@ -24,7 +24,7 @@ export const listActivitiesSchema = z.object({
     action: z.string().max(100).optional(),
     page: z.string().regex(/^\d+$/, 'Page must be a number').optional().transform((val) => (val ? parseInt(val, 10) : 1)),
     limit: z.string().regex(/^\d+$/, 'Limit must be a number').optional().transform((val) => (val ? parseInt(val, 10) : 20)),
-  }),
+  }).strict(),
 });
 
 export type CreateActivityInput = z.infer<typeof createActivitySchema>['body'];

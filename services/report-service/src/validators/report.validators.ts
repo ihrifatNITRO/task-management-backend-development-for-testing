@@ -8,13 +8,13 @@ export const createReportSchema = z.object({
     filters: z.record(z.unknown()).optional(),
     data: z.record(z.unknown()),
     generatedBy: z.string().cuid('Invalid user ID'),
-  }),
+  }).strict(),
 });
 
 export const getReportSchema = z.object({
   params: z.object({
     reportId: z.string().cuid('Invalid report ID'),
-  }),
+  }).strict(),
 });
 
 export const listReportsSchema = z.object({
@@ -24,13 +24,13 @@ export const listReportsSchema = z.object({
     type: z.string().max(50).optional(),
     page: z.string().regex(/^\d+$/, 'Page must be a number').optional().transform((val) => (val ? parseInt(val, 10) : 1)),
     limit: z.string().regex(/^\d+$/, 'Limit must be a number').optional().transform((val) => (val ? parseInt(val, 10) : 20)),
-  }),
+  }).strict(),
 });
 
 export const deleteReportSchema = z.object({
   params: z.object({
     reportId: z.string().cuid('Invalid report ID'),
-  }),
+  }).strict(),
 });
 
 export type CreateReportInput = z.infer<typeof createReportSchema>['body'];

@@ -6,7 +6,7 @@ export const updateProfileSchema = z.object({
     bio: z.string().max(500, 'Bio too long').optional(),
     timezone: z.string().max(50, 'Timezone too long').optional(),
     locale: z.string().max(10, 'Locale too long').optional(),
-  }),
+  }).strict(),
 });
 
 export const updatePreferencesSchema = z.object({
@@ -14,7 +14,7 @@ export const updatePreferencesSchema = z.object({
     emailNotifications: z.boolean().optional(),
     pushNotifications: z.boolean().optional(),
     theme: z.enum(['light', 'dark', 'system']).optional(),
-  }),
+  }).strict(),
 });
 
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>['body'];
