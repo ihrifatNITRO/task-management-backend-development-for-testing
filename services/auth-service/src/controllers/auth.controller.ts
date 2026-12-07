@@ -51,7 +51,7 @@ export async function registerController(req: Request, res: Response, next: Next
     await sendVerificationEmail(user.id, user.email);
     setAuthCookies(res, accessToken, refreshToken);
     logger.info({ requestId, userId: user.id }, 'User registered');
-    res.status(201).json({ user, accessToken, refreshToken });
+    res.status(201).json({ user, accessToken });
   } catch (err) {
     next(err);
   }
@@ -63,7 +63,7 @@ export async function loginController(req: Request, res: Response, next: NextFun
     const { user, accessToken, refreshToken } = await loginUser(req.body);
     setAuthCookies(res, accessToken, refreshToken);
     logger.info({ requestId, userId: user.id }, 'User logged in');
-    res.json({ user, accessToken, refreshToken });
+    res.json({ user, accessToken });
   } catch (err) {
     next(err);
   }
@@ -78,7 +78,7 @@ export async function refreshController(req: Request, res: Response, next: NextF
     const { accessToken, refreshToken: newRefreshToken } = await refreshTokens(refreshToken);
     setAuthCookies(res, accessToken, newRefreshToken);
     logger.info({ requestId }, 'Tokens refreshed');
-    res.json({ accessToken, refreshToken: newRefreshToken });
+    res.json({ accessToken });
   } catch (err) {
     next(err);
   }

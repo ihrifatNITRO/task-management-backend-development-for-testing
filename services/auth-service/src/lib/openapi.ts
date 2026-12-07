@@ -126,7 +126,7 @@ registry.registerPath({
   method: 'post',
   path: '/api/v1/auth/register',
   summary: 'Register a new user',
-  description: 'Creates a new user account. Returns access token and sets refresh token cookie. Sends verification email via Mailpit.\n\n**Testing flow:**\n1. Call this endpoint with email, password, name\n2. Check Mailpit UI at `http://localhost:8025` for the verification email\n3. Extract the `token` from the verification link\n4. Call `GET /api/v1/auth/verify-email?token=<token>` to verify email\n5. After verification, `user.isEmailVerified` becomes `true`',
+  description: 'Creates a new user account. Returns access token in body, sets refresh token in httpOnly cookie. Sends verification email via Mailpit.\n\n**Testing flow:**\n1. Call this endpoint with email, password, name\n2. Check Mailpit UI at `http://localhost:8025` for the verification email\n3. Extract the `token` from the verification link\n4. Call `GET /api/v1/auth/verify-email?token=<token>` to verify email\n5. After verification, `user.isEmailVerified` becomes `true`',
   tags: ['Auth'],
   request: { body: { content: { 'application/json': { schema: registerBody } } } },
   responses: {
@@ -140,7 +140,7 @@ registry.registerPath({
   method: 'post',
   path: '/api/v1/auth/login',
   summary: 'Login user',
-  description: 'Authenticates user credentials. Returns access token and sets refresh token cookie.',
+  description: 'Authenticates user credentials. Returns access token in body, sets refresh token in httpOnly cookie.',
   tags: ['Auth'],
   request: { body: { content: { 'application/json': { schema: loginBody } } } },
   responses: {
@@ -154,7 +154,7 @@ registry.registerPath({
   method: 'post',
   path: '/api/v1/auth/refresh',
   summary: 'Refresh access token',
-  description: 'Generates new access token using refresh token from cookie. Rotates refresh token.',
+  description: 'Generates new access token using refresh token from httpOnly cookie. Rotates refresh token (new one set in cookie). Returns access token in body.',
   tags: ['Auth'],
   request: { cookies: refreshCookies },
   responses: {
