@@ -18,6 +18,7 @@ export const loginSchema = z.object({
 export const refreshSchema = z.object({
   cookies: z.object({
     refreshToken: z.string().min(1, 'Refresh token is required'),
+    accessToken: z.string().optional(),
   }).strict(),
 });
 
