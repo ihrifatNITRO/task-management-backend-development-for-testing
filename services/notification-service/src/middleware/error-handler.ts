@@ -1,10 +1,10 @@
-import { Request, Response } from 'express';
+import { Request, Response, NextFunction } from 'express';
 import { ZodError } from 'zod';
 import { logger } from '../lib/logger';
 import { ValidationError, isAppError, mapPrismaError } from '../lib/errors';
 import { getRequestId } from './request-id';
 
-export function errorHandler(err: unknown, req: Request, res: Response): void {
+export function errorHandler(err: unknown, req: Request, res: Response, _next: NextFunction): void {
   const requestId = getRequestId(req);
 
   if (err instanceof ZodError) {

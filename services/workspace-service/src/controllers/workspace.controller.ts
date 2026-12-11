@@ -56,7 +56,9 @@ export async function listWorkspacesController(req: Request, res: Response, next
     const userId = authReq.user?.sub;
     if (!userId) throw new Error('User not authenticated');
 
-    const input = req.query as unknown as ListWorkspacesInput;
+    const page = req.query.page ? parseInt(req.query.page as string, 10) : 1;
+    const limit = req.query.limit ? parseInt(req.query.limit as string, 10) : 10;
+    const input: ListWorkspacesInput = { page, limit };
     const result = await listWorkspaces(userId, input);
     logger.info({ requestId, userId, count: result.workspaces.length }, 'Workspaces listed');
     res.json(result);

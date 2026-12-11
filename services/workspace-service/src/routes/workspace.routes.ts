@@ -25,7 +25,7 @@ import { validate } from '../middleware/validate';
 
 export const workspaceRouter = Router();
 
-workspaceRouter.get('/', validate(listWorkspacesSchema), async (req: Request, res: Response, next: NextFunction) => {
+workspaceRouter.get('/', validate(listWorkspacesSchema), authMiddleware, async (req: Request, res: Response, next: NextFunction) => {
   await listWorkspacesController(req, res, next);
 });
 
