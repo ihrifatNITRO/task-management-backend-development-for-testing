@@ -5,10 +5,12 @@ import {
   updateUserPreferences,
   uploadAvatar,
   deleteAvatar,
+  listUsers,
 } from '../services/user.service';
 import { logger } from '../lib/logger';
 import { getRequestId } from '../middleware/request-id';
 import { AuthenticatedRequest } from '../middleware/auth';
+import { ListUsersInput } from '../validators/user.validators';
 
 export async function getProfileController(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
@@ -81,6 +83,18 @@ export async function deleteAvatarController(req: Request, res: Response, next: 
     await deleteAvatar(userId);
     logger.info({ requestId, userId }, 'Avatar deleted');
     res.json({ message: 'Avatar deleted' });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function listUsersController(req: Request, res: Response, next: NextFunction): Promise<void> {
+  const requestId = getRequestId(req);
+  try {
+    const input = req.query as unknown as ListUsersInput;
+    const result = await listUsers(input);
+    logger.info({ requestId, count: result.users.length }, 'Users listed');
+    res.json(result);
   } catch (err) {
     next(err);
   }

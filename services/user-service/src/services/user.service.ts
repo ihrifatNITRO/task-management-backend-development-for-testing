@@ -1,6 +1,6 @@
 import { prisma } from '../lib/prisma';
 import { logger } from '../lib/logger';
-import { UpdateProfileInput, UpdatePreferencesInput } from '../validators/user.validators';
+import { UpdateProfileInput, UpdatePreferencesInput, ListUsersInput } from '../validators/user.validators';
 import * as fs from 'fs';
 import * as path from 'path';
 import type { UserProfile, UserPreference } from '@prisma/client';
@@ -114,4 +114,46 @@ export async function deleteAvatar(userId: string): Promise<void> {
 
     logger.info({ userId }, 'Avatar deleted');
   }
+}
+
+export async function listUsers(input: ListUsersInput): Promise<{ users: UserWithProfile[]; total: number; page: number; limit: number; totalPages: number }> {
+  const page = input.page ?? 1;
+  const limit = input.limit ?? 10;
+  const skip = (page - 1) * limit;
+
+  const where = input.search
+    ? {
+        OR: [
+          { displayName: { contains: input.search, mode: 'insensitive' } },
+          { bio: { contains: input.search, mode: 'insensitive' } },
+        ],
+      }
+    : {};
+
+  const [profiles, total] = await prisma.$transaction([
+    prisma.userProfile.findMany({
+      where,
+      skip,
+      take: limit,
+      orderBy: { updatedAt: 'desc' },
+    }),
+    prisma.userProfile.count({ where }),
+  ]);
+
+  const users = profiles.map((p) => ({
+    userId: p.userId,
+    displayName: p.displayName,
+    bio: p.bio,
+    avatarUrl: p.avatarUrl,
+    createdAt: p.createdAt,
+    updatedAt: p.updatedAt,
+  }));
+
+  return {
+    users,
+    total,
+    page,
+    limit,
+    totalPages: Math.ceil(total / limit),
+  };
 }

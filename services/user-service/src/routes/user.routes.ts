@@ -1,12 +1,13 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import multer from 'multer';
-import { updateProfileSchema, updatePreferencesSchema } from '../validators/user.validators';
+import { updateProfileSchema, updatePreferencesSchema, listUsersSchema } from '../validators/user.validators';
 import {
   getProfileController,
   updateProfileController,
   updatePreferencesController,
   uploadAvatarController,
   deleteAvatarController,
+  listUsersController,
 } from '../controllers/user.controller';
 import { authMiddleware } from '../middleware/auth';
 import { validate } from '../middleware/validate';
@@ -25,6 +26,8 @@ const upload = multer({
     }
   },
 });
+
+userRouter.get('/', authMiddleware, validate(listUsersSchema), listUsersController);
 
 userRouter.get('/me', authMiddleware, async (req: Request, res: Response, next: NextFunction) => {
   await getProfileController(req, res, next);

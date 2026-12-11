@@ -17,5 +17,23 @@ export const updatePreferencesSchema = z.object({
   }).strict(),
 });
 
+export const listUsersSchema = z.object({
+  query: z.object({
+    page: z.string().regex(/^\d+$/, 'Page must be a number').optional().transform((val) => (val ? parseInt(val, 10) : 1)),
+    limit: z.string().regex(/^\d+$/, 'Limit must be a number').optional().transform((val) => (val ? parseInt(val, 10) : 10)),
+    search: z.string().max(100, 'Search term too long').optional(),
+  }).strict(),
+});
+
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>['body'];
 export type UpdatePreferencesInput = z.infer<typeof updatePreferencesSchema>['body'];
+export type ListUsersInput = z.infer<typeof listUsersSchema>['query'];
+
+export interface UserWithProfile {
+  userId: string;
+  displayName: string | null;
+  bio: string | null;
+  avatarUrl: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}

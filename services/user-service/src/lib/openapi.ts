@@ -55,6 +55,23 @@ const userProfileResponse = z.object({
   updatedAt: z.string().datetime().openapi({ example: '2026-12-01T10:00:00Z' }),
 });
 
+const userListItemResponse = z.object({
+  userId: z.string().cuid().openapi({ example: 'clx7k9v2m0000abc123def' }),
+  displayName: z.string().nullable().openapi({ example: 'John Doe' }),
+  bio: z.string().nullable().openapi({ example: 'Software developer' }),
+  avatarUrl: z.string().nullable().openapi({ example: '/uploads/avatars/abc123.jpg' }),
+  createdAt: z.string().datetime().openapi({ example: '2026-12-01T10:00:00Z' }),
+  updatedAt: z.string().datetime().openapi({ example: '2026-12-01T10:00:00Z' }),
+});
+
+const userListResponse = z.object({
+  users: z.array(userListItemResponse),
+  total: z.number().openapi({ example: 5 }),
+  page: z.number().openapi({ example: 1 }),
+  limit: z.number().openapi({ example: 10 }),
+  totalPages: z.number().openapi({ example: 1 }),
+});
+
 const userPreferencesResponse = z.object({
   emailNotifications: z.boolean().openapi({ example: true }),
   pushNotifications: z.boolean().openapi({ example: false }),
@@ -80,7 +97,7 @@ export function setupSwagger(app: Express): void {
       },
       servers: [{ url: 'http://localhost:3002', description: 'Local development server' }],
       security: [{ bearerAuth: [] }],
-      tags: [{ name: 'Profile', description: 'User profile management' }, { name: 'Preferences', description: 'User preferences' }, { name: 'Avatar', description: 'Avatar upload and management' }],
+      tags: [{ name: 'Profile', description: 'User profile management' }, { name: 'Preferences', description: 'User preferences' }, { name: 'Avatar', description: 'Avatar upload and management' }, { name: 'Users', description: 'User discovery and listing' }],
     });
     res.json(doc);
   });
@@ -181,5 +198,19 @@ registry.registerPath({
   responses: {
     200: { description: 'Avatar deleted', content: { 'application/json': { schema: messageResponse } } },
     401: { description: 'Unauthorized', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } },
+  },
+});
+
+registry.registerPath({
+  method: 'get',
+  path: '/api/v1/users',
+  summary: 'List users',
+  description: 'Returns a paginated list of users with their profile info (userId, displayName, bio, avatarUrl). Useful for discovering users to add as workspace members. Supports optional search by display name or bio.',
+  tags: ['Users'],
+  security: [{ bearerAuth: [] }],
+  responses: {
+    200: { description: 'Users listed', content: { 'application/json': { schema: z.object({ data: userListResponse }) } } },
+    401: { description: 'Unauthorized', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } },
+    422: { description: 'Validation error', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } },
   },
 });
