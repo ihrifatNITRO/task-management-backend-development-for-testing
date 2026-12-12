@@ -122,6 +122,7 @@ services/<service-name>/
 - ❌ Do not skip `npm run check` before finishing
 - ❌ Do not weaken tests to make them pass
 - ❌ Do not add `.skip` or `.only` to tests
+- ❌ Do not start, stop, or restart any services (Node.js or Docker) without explicit user permission — always ask first before running service lifecycle commands
 
 ## Local Development
 
