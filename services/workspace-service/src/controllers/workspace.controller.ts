@@ -111,7 +111,11 @@ export async function addMemberController(req: Request, res: Response, next: Nex
     const input = req.body as AddMemberInput;
     const member = await addMember(userId, { ...input, workspaceId: params.workspaceId });
     logger.info({ requestId, workspaceId: params.workspaceId, targetUserId: input.userId, userId }, 'Member added');
-    res.status(201).json({ member });
+    res.status(201).json({
+      message: 'User added to workspace successfully',
+      userId: input.userId,
+      role: input.role,
+    });
   } catch (err) {
     next(err);
   }
