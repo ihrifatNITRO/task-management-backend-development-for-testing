@@ -51,11 +51,11 @@ const memberParams = z.object({
 
 const addMemberBody = z.object({
   userId: z.string().cuid().openapi({ example: 'clx7k9v2m0000abc123user', description: 'User ID to add' }),
-  role: z.enum(['owner', 'admin', 'member', 'viewer']).default('member').openapi({ example: 'member', description: 'Member role' }),
+  role: z.enum(['owner', 'admin', 'member']).default('member').openapi({ example: 'member', description: 'Member role' }),
 });
 
 const updateMemberBody = z.object({
-  role: z.enum(['owner', 'admin', 'member', 'viewer']).openapi({ example: 'admin', description: 'New role' }),
+  role: z.enum(['owner', 'admin', 'member']).openapi({ example: 'admin', description: 'New role' }),
 });
 
 const listWorkspacesQuery = z.object({
@@ -77,7 +77,7 @@ const memberResponse = z.object({
   id: z.string().cuid().openapi({ example: 'clx7k9v2m0000abc123mem' }),
   workspaceId: z.string().cuid().openapi({ example: 'clx7k9v2m0000abc123def' }),
   userId: z.string().cuid().openapi({ example: 'clx7k9v2m0000abc123user' }),
-  role: z.enum(['owner', 'admin', 'member', 'viewer']).openapi({ example: 'member' }),
+  role: z.enum(['owner', 'admin', 'member']).openapi({ example: 'member' }),
   user: z.object({
     id: z.string().cuid().openapi({ example: 'clx7k9v2m0000abc123user' }),
     email: z.string().email().openapi({ example: 'user@example.com' }),
@@ -196,14 +196,14 @@ registry.registerPath({
   method: 'patch',
   path: '/api/v1/workspaces/{workspaceId}',
   summary: 'Update workspace',
-  description: 'Updates workspace name, slug, or description. Only owner/admin can update.',
+  description: 'Updates workspace name, slug, or description. Only owner can update.',
   tags: ['Workspaces'],
   security: [{ bearerAuth: [] }],
   request: { params: workspaceParams, body: { content: { 'application/json': { schema: updateWorkspaceBody } } } },
   responses: {
     200: { description: 'Workspace updated', content: { 'application/json': { schema: z.object({ data: workspaceResponse }) } } },
     401: { description: 'Unauthorized', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } },
-    403: { description: 'Forbidden (not owner/admin)', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } },
+    403: { description: 'Forbidden (not owner)', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } },
     404: { description: 'Workspace not found', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } },
     422: { description: 'Validation error', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } },
   },

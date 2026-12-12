@@ -44,7 +44,7 @@ export const addMemberSchema = z.object({
   }).strict(),
   body: z.object({
     userId: z.string().cuid('Invalid user ID'),
-    role: z.enum(['owner', 'admin', 'member', 'viewer']).default('member'),
+    role: z.enum(['owner', 'admin', 'member']).default('member'),
   }).strict(),
 });
 
@@ -54,7 +54,7 @@ export const updateMemberSchema = z.object({
     userId: z.string().cuid('Invalid user ID'),
   }).strict(),
   body: z.object({
-    role: z.enum(['owner', 'admin', 'member', 'viewer']),
+    role: z.enum(['owner', 'admin', 'member']),
   }).strict(),
 });
 

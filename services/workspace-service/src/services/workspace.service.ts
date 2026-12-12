@@ -169,8 +169,8 @@ export async function updateWorkspace(userId: string, input: UpdateWorkspaceInpu
         workspaceId_userId: { workspaceId: input.workspaceId, userId },
       },
     });
-    if (!member || (member.role !== 'owner' && member.role !== 'admin')) {
-      throw new AuthorizationError('Insufficient permissions to update this workspace');
+    if (!member || member.role !== 'owner') {
+      throw new AuthorizationError('Only the workspace owner can update workspace details');
     }
   }
 
